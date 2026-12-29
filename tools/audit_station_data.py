@@ -40,7 +40,7 @@ def audit(raw=None):
         cell = (math.floor(lat*1000), math.floor(lon*1000))
         for y in range(cell[0]-1,cell[0]+2):
             for x in range(cell[1]-2,cell[1]+3):
-                for other in cells[(y,x)]:
+                for other in cells.get((y,x), ()):
                     d = distance(s,other)
                     if d <= 25: flags['nearby_possible_duplicates'].append({'ids':[other['id'],sid], 'metres':d})
         cells[cell].append(s)
