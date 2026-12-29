@@ -8,7 +8,7 @@
     "dev:edge": "wrangler dev",
     "deploy:staging": "npm run deploy",
     "deploy:production": "npm run deploy",
-    "dev": "npm run build && npm run db:local && npm run db:seed:local && wrangler dev",
+    "dev": "npm run build -- --no-source && npm run db:local && npm run db:seed:local && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "db:local": "wrangler d1 migrations apply openfuel-data --local",
     "db:remote": "wrangler d1 migrations apply openfuel-data --remote",
