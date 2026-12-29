@@ -127,6 +127,20 @@ function ageLabel(age) {
   const days=Math.floor(age/1440), hours=Math.floor(age%1440/60);
   return `${days} ${days===1?'day':'days'}${hours?` ${hours} hr`:''} ago`;
 }
+function priceLabels(station) {
+  const age=reportAge(station);
+  return {age:`¢/L · ${ageLabel(age)}`, verification:age>=1440?'Unverified · stale':'Unverified'};
+}
+function refreshPriceLabels() {
+  // Match priced buttons by station ID regardless of sort order or saved filters.
+  const stations=new Map(state.stations.map(s=>[s.id,s]));
+  for (const button of $('station-list').querySelectorAll('.station-price[data-detail]')) {
+    const labels=priceLabels(stations.get(button.dataset.detail));
+    const age=button.querySelector('.price-age'), verification=button.querySelector('.price-verification');
+    if (age.textContent!==labels.age) age.textContent=labels.age;
+    if (verification.textContent!==labels.verification) verification.textContent=labels.verification;
+  }
+}
 function normalize(records) {
   if (!Array.isArray(records)) throw Error('Station data could not be read. Try refreshing.');
   const ids = new Set();
@@ -254,8 +268,8 @@ function render() {
     $('station-list').innerHTML=`<div class="empty-state"><span class="empty-icon">⌕</span><h2>${title}</h2><p>${help}</p></div>`;
   } else {
     $('station-list').innerHTML=list.map(s=>{
-      const price=s.prices[state.fuel], age=reportAge(s);
-      return `<article class="station-card" data-station="${esc(s.id)}">${brandBadge(s)}<button class="station-main" data-detail="${esc(s.id)}" aria-label="View ${esc(s.name)}, ${esc(s.address||distanceLabel(s))}"><span class="station-name">${esc(s.name)}</span><span class="station-address">${esc(s.address||'Address not listed')}</span><span class="station-distance">${esc(distanceLabel(s))} · straight-line</span></button><button class="station-price" data-${price==null?'report':'detail'}="${esc(s.id)}" aria-label="${price==null?'Report a price for':`${cents(price)} cents per litre at`} ${esc(s.name)}">${price==null?'<strong class="missing">No price yet</strong><span class="report-label">Report price</span>':`<strong>${cents(price)}</strong><small>¢/L · ${esc(ageLabel(age))}</small><small>Unverified${age>=1440?' · stale':''}</small>`}</button></article>`;
+      const price=s.prices[state.fuel], labels=price==null?null:priceLabels(s);
+      return `<article class="station-card" data-station="${esc(s.id)}">${brandBadge(s)}<button class="station-main" data-detail="${esc(s.id)}" aria-label="View ${esc(s.name)}, ${esc(s.address||distanceLabel(s))}"><span class="station-name">${esc(s.name)}</span><span class="station-address">${esc(s.address||'Address not listed')}</span><span class="station-distance">${esc(distanceLabel(s))} · straight-line</span></button><button class="station-price" data-${price==null?'report':'detail'}="${esc(s.id)}" aria-label="${price==null?'Report a price for':`${cents(price)} cents per litre at`} ${esc(s.name)}">${price==null?'<strong class="missing">No price yet</strong><span class="report-label">Report price</span>':`<strong>${cents(price)}</strong><small class="price-age">${esc(labels.age)}</small><small class="price-verification">${esc(labels.verification)}</small>`}</button></article>`;
     }).join('');
   }
   // The list paints first; the map markers follow in the next frame.
@@ -469,7 +483,7 @@ addEventListener('online',()=>{clearTimeout(onlineTimer);onlineTimer=setTimeout(
   else if(state.connection==='offline'){state.connection='online';render();}
 },2000);});
 addEventListener('offline',()=>{clearTimeout(onlineTimer);if(state.center){if(state.connection==='loading')state.loadFailed=true;state.generation++;state.connection='offline';render();}});
-setInterval(()=>{if(!document.hidden&&state.center)render();},60000);
+setInterval(()=>{if(!document.hidden&&state.center)refreshPriceLabels();},60000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 function locationGranted() {
   try { return navigator.permissions.query({name:'geolocation'}).then(status=>status.state==='granted',()=>false); } catch { return Promise.resolve(false); }
