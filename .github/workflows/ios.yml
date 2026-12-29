@@ -4,7 +4,15 @@ name: Native iOS
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['apps/ios/**', 'packages/mobile/**', 'packages/design/**', 'tools/generate_mobile.py', 'packages/fixtures/**', 'tools/**', '.github/workflows/ios.yml']
+    paths:
+      - 'apps/ios/**'
+      - 'packages/mobile/**'
+      - 'packages/design/**'
+      - 'packages/fixtures/**'
+      - 'tools/__init__.py'
+      - 'tools/generate_mobile.py'
+      - 'tools/project.py'
+      - '.github/workflows/ios.yml'
 permissions:
   contents: read
 jobs:

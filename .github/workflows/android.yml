@@ -4,7 +4,15 @@ name: Native Android
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['apps/android/**', 'packages/mobile/**', 'packages/design/**', 'tools/generate_mobile.py', 'packages/contracts/**', 'tools/**', '.github/workflows/android.yml']
+    paths:
+      - 'apps/android/**'
+      - 'packages/mobile/**'
+      - 'packages/design/**'
+      - 'packages/contracts/**'
+      - 'tools/__init__.py'
+      - 'tools/generate_mobile.py'
+      - 'tools/project.py'
+      - '.github/workflows/android.yml'
 permissions:
   contents: read
 jobs:
