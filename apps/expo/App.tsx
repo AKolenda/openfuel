@@ -252,13 +252,14 @@ function OpenFuel() {
     return () => { active = false; clearTimeout(timer); };
   }, [cityQuery]);
 
+  const favoriteIds = useMemo(() => new Set(favorites), [favorites]);
   const visibleStations = useMemo(() => sortedStations(stations.filter(station =>
-    (!onlySaved || favorites.includes(station.id)) &&
+    (!onlySaved || favoriteIds.has(station.id)) &&
     `${station.name} ${station.brand} ${station.address}`.toLowerCase().includes(query.trim().toLowerCase())), fuel, sort),
-  [stations, onlySaved, favorites, query, fuel, sort]);
+  [stations, onlySaved, favoriteIds, query, fuel, sort]);
 
   const toggleFavorite = (station: Station) => {
-    const next = favorites.includes(station.id) ? favorites.filter(id => id !== station.id) : [...favorites, station.id];
+    const next = favoriteIds.has(station.id) ? favorites.filter(id => id !== station.id) : [...favorites, station.id];
     setFavorites(next);
     AsyncStorage.setItem(KEYS.favorites, JSON.stringify(next)).catch(() => setNotice('Could not save favorites on this device.'));
   };
@@ -326,7 +327,7 @@ function OpenFuel() {
           <BrandLogo station={item} />
           <View style={styles.stationInfo}><Text style={styles.stationName} numberOfLines={1}>{item.name}</Text><Text style={styles.address} numberOfLines={1}>{distance(item.distanceMetres)}{item.address ? ` · ${item.address}` : ''}</Text><Text style={styles.age}>{item.prices[fuel] === null ? 'Be the first to report' : `${reportAge(item.observedAt?.[fuel])} · Unverified`}</Text></View>
           <View style={styles.priceColumn}><Text style={[styles.price, item.prices[fuel] === null && styles.noPrice]}>{priceLabel(item.prices[fuel])}</Text><Text style={styles.priceCaption}>{item.prices[fuel] === null ? 'No report' : '¢ / L'}</Text></View>
-          <Pressable accessibilityRole="button" accessibilityLabel={favorites.includes(item.id) ? `Unsave ${item.name}` : `Save ${item.name}`} onPress={() => toggleFavorite(item)} style={styles.heart}><Ionicons name={favorites.includes(item.id) ? 'heart' : 'heart-outline'} color={C.green} size={22} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={favoriteIds.has(item.id) ? `Unsave ${item.name}` : `Save ${item.name}`} onPress={() => toggleFavorite(item)} style={styles.heart}><Ionicons name={favoriteIds.has(item.id) ? 'heart' : 'heart-outline'} color={C.green} size={22} /></Pressable>
         </Pressable>} />
       <Text style={styles.footer}>Real stations. Prices come from people like you.</Text>
     </Animated.View>}
@@ -345,7 +346,7 @@ function OpenFuel() {
       <Text style={styles.sheetTitle}>{selected.name}</Text><Text style={styles.body}>{selected.address || 'Address not listed'}{distance(selected.distanceMetres) ? ` · ${distance(selected.distanceMetres)} from search centre` : ''}</Text>
       <View style={styles.detailPrice}><Text style={styles.detailNumber}>{priceLabel(selected.prices[fuel])}</Text><View><Text style={styles.detailUnit}>{title(fuel)} · ¢ / L</Text><Text style={styles.body}>{selected.prices[fuel] === null ? 'No price reported yet' : reportAge(selected.observedAt?.[fuel])}</Text></View></View>
       <Text style={styles.body}>{selected.prices[fuel] === null ? 'Seen the price at the pump? Share it with the next driver.' : 'Community report, unverified. Confirm the price at the pump.'}</Text>
-      <View style={styles.sheetActions}><Action label="Report price" icon="add" primary onPress={() => beginReport(selected)} /><Action label="Go" icon="navigate-outline" onPress={() => navigate(selected)} /><Action label={favorites.includes(selected.id) ? 'Saved' : 'Save'} icon={favorites.includes(selected.id) ? 'heart' : 'heart-outline'} onPress={() => toggleFavorite(selected)} /></View>
+      <View style={styles.sheetActions}><Action label="Report price" icon="add" primary onPress={() => beginReport(selected)} /><Action label="Go" icon="navigate-outline" onPress={() => navigate(selected)} /><Action label={favoriteIds.has(selected.id) ? 'Saved' : 'Save'} icon={favoriteIds.has(selected.id) ? 'heart' : 'heart-outline'} onPress={() => toggleFavorite(selected)} /></View>
       <Text style={styles.finePrint}>Station details from OpenStreetMap contributors, ODbL. Station details may be incomplete or outdated.</Text>
     </>}</Sheet>
 
