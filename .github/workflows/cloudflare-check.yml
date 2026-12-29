@@ -18,6 +18,6 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci
-      - run: python tools/project.py site
+      - run: python tools/project.py site --no-source
       - name: Compile/bundle Worker without deployment credentials
         run: npx wrangler deploy --dry-run --outdir .local/worker-bundle

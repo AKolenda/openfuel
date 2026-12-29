@@ -193,7 +193,7 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 
 def serve(args):
     from functools import partial
-    site=build_site()
+    site=build_site(include_source=False)
     handler=partial(QuietHandler,directory=str(site))
     with http.server.ThreadingHTTPServer((args.host,args.port),handler) as server:
         print(f'Open http://{args.host}:{server.server_port}/  (Ctrl+C to stop)',flush=True)
@@ -263,16 +263,20 @@ def check_all(args):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='command',required=True)
-    for name in ['doctor','site','release-assets','api-seed','ios-core','android-build','ios-generate','ios-build']:sub.add_parser(name)
+    for name in ['doctor','release-assets','api-seed','ios-core','android-build','ios-generate','ios-build']:sub.add_parser(name)
+    p=sub.add_parser('site',allow_abbrev=False)
+    p.add_argument('--no-source',dest='include_source',action='store_false',
+                   help='Skip creating or updating dist/openfuel-source.zip')
     for name,port in [('serve',4173),('api',8000)]:
         p=sub.add_parser(name);p.add_argument('--host',default='127.0.0.1');p.add_argument('--port',type=int,default=port)
     p=sub.add_parser('package');p.add_argument('--output',type=Path)
     p=sub.add_parser('contracts');p.add_argument('--check',action='store_true')
     p=sub.add_parser('check');p.add_argument('--web',action='store_true');p.add_argument('--native-cores',action='store_true')
     args=parser.parse_args()
-    actions={'doctor':doctor,'site':build_site,'release-assets':release_assets,'api-seed':api_seed,'ios-core':ios_core,
+    actions={'doctor':doctor,'release-assets':release_assets,'api-seed':api_seed,'ios-core':ios_core,
       'android-build':android_build,'ios-generate':ios_generate,'ios-build':ios_build}
     if args.command in actions:actions[args.command]()
+    elif args.command=='site':build_site(include_source=args.include_source)
     elif args.command=='serve':serve(args)
     elif args.command=='api':api_serve(args)
     elif args.command=='package':package_source(args.output)
