@@ -328,6 +328,13 @@ async function nearby(env, query, origin, ctx) {
     known.set(area,shared);
     if(fresh(shared)) { prices.set(area,shared.list); remember(memo,area,shared); }
   }));
+  // Another request may have filled the memo while we waited for the shared cache.
+  // A newer shared entry still needs revalidation if it expired.
+  for(const area of stale) {
+    if(prices.has(area)) continue;
+    const own=memo.get(area);
+    if(fresh(own) && newer(own,known.get(area))) prices.set(area,own.list);
+  }
   stale=stale.filter(area=>!prices.has(area));
   if(stale.length) {
     try { checkBudget(env); }
