@@ -80,7 +80,9 @@
   // Each frame then draws every pin on screen as one batch of quads: no page elements move and MapLibre's
   // symbol tiles, which would copy the pin images again for every tile and zoom level, are not used.
   const cell=[40,40],anchor=[20,20],ratio=map.getPixelRatio();
-  const cw=Math.ceil(cell[0]*ratio),ch=Math.ceil(cell[1]*ratio),ax=Math.round(anchor[0]*ratio),ay=Math.round(anchor[1]*ratio),columns=Math.floor(4096/cw);
+  const cw=Math.ceil(cell[0]*ratio),ch=Math.ceil(cell[1]*ratio),ax=Math.round(anchor[0]*ratio),ay=Math.round(anchor[1]*ratio);
+  // The nine numbered pins and two dots fit in one row. Extra styles add rows in updateAtlas.
+  const columns=11;
   // The pins are drawn in memory, so a lost WebGL context cannot take them with it.
   const atlas={canvas:document.createElement('canvas'),slots:new Map(),free:[],version:0};
   atlas.canvas.width=columns*cw;atlas.canvas.height=0;
@@ -118,8 +120,7 @@
    for(const item of added){const slot=atlas.free.pop();atlas.slots.set(item.chip,slot);drawChip(g,slot,item.s);}
    atlas.version++;
   }
-  // Texture coordinates need high precision: the atlas is about 4000 texels wide, and where mediump is 16-bit
-  // (Mali and other mobile GPUs) chips in its right half would sample neighbouring texels.
+  // Prefer high precision for texture coordinates to avoid sampling neighbouring texels on mobile GPUs.
   function setUp(gl){
    const program=gl.createProgram();
    for(const [type,source] of [[gl.VERTEX_SHADER,'attribute vec2 a_position,a_coordinate;uniform vec2 u_scale;varying vec2 v_coordinate;void main(){gl_Position=vec4(a_position*u_scale+vec2(-1,1),0,1);v_coordinate=a_coordinate;}'],
